@@ -21,8 +21,9 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Generate debug keystore
+      - name: Fix foojay plugin and generate debug keystore
         run: |
+          sed -i '/foojay-resolver-convention/d' settings.gradle.kts
           mkdir -p app
           keytool -genkey -v -keystore app/debug.keystore \
             -storepass android -alias androiddebugkey -keypass android \
