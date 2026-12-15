@@ -65,6 +65,7 @@ import com.example.ui.screens.VerdictDetailScreen
 import com.example.ui.theme.Repo2ApkTheme
 import com.example.ui.viewmodel.InspectionUiState
 import com.example.ui.viewmodel.RepoForgeViewModel
+import com.example.util.AndroidProjectExporter
 import com.example.util.AppShareHelper
 import com.example.util.LocalAppResources
 import com.example.util.appString
@@ -299,6 +300,7 @@ fun Repo2ApkApp(viewModel: RepoForgeViewModel = viewModel()) {
                                     settings = uiState.settings,
                                     tokenVerifyState = uiState.tokenVerifyState,
                                     onLanguageSelected = viewModel::setLanguage,
+                                    onAutoBuildToggle = viewModel::setAutoBuildAndExportApk,
                                     onSaveToken = viewModel::verifyAndSaveToken,
                                     onRemoveToken = viewModel::removeToken,
                                 )
@@ -324,8 +326,11 @@ fun Repo2ApkApp(viewModel: RepoForgeViewModel = viewModel()) {
                                         cloudBuildState = uiState.cloudBuildState,
                                         isDownloadingArtifact = uiState.isDownloadingArtifact,
                                         isRetryingAi = uiState.isRetryingAi,
+                                        isExportingProject = uiState.isExportingProject,
                                         downloadedApkPath = uiState.downloadedApkPath,
                                         downloadedApkFile = uiState.downloadedApkFile,
+                                        exportedProjectPath = uiState.exportedProjectPath,
+                                        exportedProjectZipFile = uiState.exportedProjectZipFile,
                                         onBack = { navController.popBackStack() },
                                         onGoToSettings = {
                                             navController.navigate(SettingsRoute) {
@@ -338,6 +343,12 @@ fun Repo2ApkApp(viewModel: RepoForgeViewModel = viewModel()) {
                                         onDownloadArtifact = viewModel::downloadBuiltArtifactApk,
                                         onShareBuiltApk = { apkFile ->
                                             AppShareHelper.shareApkFile(baseContext, apkFile).onFailure { err ->
+                                                viewModel.showUserMessage(err.message ?: "Share failed")
+                                            }
+                                        },
+                                        onExportProjectZip = { viewModel.exportConvertedAndroidProject(result) },
+                                        onShareProjectZip = { zipFile ->
+                                            AndroidProjectExporter.shareBundleZip(baseContext, zipFile).onFailure { err ->
                                                 viewModel.showUserMessage(err.message ?: "Share failed")
                                             }
                                         },

@@ -219,6 +219,33 @@ class ProjectAnalyzerTest {
         assertTrue(yaml.contains("android.permission.INTERNET"))
         assertTrue(yaml.contains("com.repo2apk.generated"))
         assertTrue(yaml.contains("class MainActivity"))
+
+        val projectFiles = com.example.domain.WorkflowGenerator.generateAiAndroidProjectFiles(
+            repoName = "hash-tool",
+            appTitle = "Hash\$Tool\nApp",
+            mainActivityKt = "package com.repo2apk.generated\nclass MainActivity : androidx.appcompat.app.AppCompatActivity() {}",
+            usesInternet = false,
+        )
+        assertTrue(projectFiles.containsKey("settings.gradle"))
+        assertTrue(projectFiles.containsKey("app/build.gradle"))
+        assertTrue(projectFiles.containsKey("app/src/main/AndroidManifest.xml"))
+        assertTrue(projectFiles.containsKey("app/src/main/java/com/repo2apk/generated/MainActivity.kt"))
+        assertFalse(projectFiles.getValue("app/src/main/AndroidManifest.xml").contains("\$Tool"))
+    }
+
+    @Test
+    fun `includes inspected code files in detectedFiles`() {
+        val tree = listOf(
+            GitHubTreeNodeDto("package.json", "blob"),
+            GitHubTreeNodeDto("src/server.js", "blob"),
+        )
+        val files = FetchedBuildFiles(
+            packageJsonContent = """{"name": "demo"}""",
+            inspectedCodeFiles = listOf("src/server.js"),
+        )
+        val result = ProjectAnalyzer.analyze(fakeRepo("node-tool", language = "JavaScript"), "main", tree, files, emptyList())
+        assertTrue(result.detectedFiles.contains("package.json"))
+        assertTrue(result.detectedFiles.contains("src/server.js"))
     }
 
     @Test

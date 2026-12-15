@@ -2,6 +2,7 @@
 <paths>
     <cache-path name="shared_apks" path="shared/" />
     <cache-path name="built_apks" path="apks/" />
+    <cache-path name="exported_bundles" path="exports/" />
     <files-path name="internal_apks" path="apks/" />
     <external-files-path name="ext_downloads" path="Download/" />
 </paths>

@@ -376,6 +376,123 @@ jobs:
         }
     }
 
+    fun generateAiAndroidProjectFiles(
+        repoName: String,
+        appTitle: String,
+        mainActivityKt: String,
+        usesInternet: Boolean,
+    ): Map<String, String> {
+        val safeName = repoName.replace(Regex("[^A-Za-z0-9._-]"), "-").lowercase().ifBlank { "tool-app" }
+        val safePkgSuffix = safeName.replace(Regex("[^a-z0-9]"), "").ifBlank { "tool" }.take(20)
+        val safeTitle = appTitle
+            .replace("\r", " ")
+            .replace("\n", " ")
+            .replace("$", "")
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&apos;")
+            .trim()
+            .ifBlank { repoName }
+
+        val internetPermLine = if (usesInternet) {
+            "    <uses-permission android:name=\"android.permission.INTERNET\" />\n" +
+                "    <uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />\n"
+        } else {
+            ""
+        }
+
+        val cleanMainActivity = mainActivityKt
+            .replace("REPO2APK_KOTLIN_SRC_9821", "REPO2APK_KOTLIN_SRC_SAFE")
+            .trimEnd()
+
+        return linkedMapOf(
+            "settings.gradle" to """
+                pluginManagement {
+                    repositories {
+                        google()
+                        mavenCentral()
+                        gradlePluginPortal()
+                    }
+                }
+                dependencyResolutionManagement {
+                    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+                    repositories {
+                        google()
+                        mavenCentral()
+                    }
+                }
+                rootProject.name = "repo2apk-app"
+                include ":app"
+            """.trimIndent(),
+            "gradle.properties" to """
+                android.useAndroidX=true
+                android.enableJetifier=true
+                org.gradle.jvmargs=-Xmx2048m
+            """.trimIndent(),
+            "build.gradle" to """
+                plugins {
+                    id 'com.android.application' version '8.5.2' apply false
+                    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+                }
+            """.trimIndent(),
+            "app/build.gradle" to """
+                plugins {
+                    id 'com.android.application'
+                    id 'org.jetbrains.kotlin.android'
+                }
+                android {
+                    namespace 'com.repo2apk.generated'
+                    compileSdk 34
+                    defaultConfig {
+                        applicationId "com.repo2apk.generated.$safePkgSuffix"
+                        minSdk 24
+                        targetSdk 34
+                        versionCode 1
+                        versionName "1.0"
+                    }
+                    compileOptions {
+                        sourceCompatibility JavaVersion.VERSION_17
+                        targetCompatibility JavaVersion.VERSION_17
+                    }
+                    kotlinOptions {
+                        jvmTarget = '17'
+                    }
+                }
+                dependencies {
+                    implementation 'androidx.core:core-ktx:1.13.1'
+                    implementation 'androidx.appcompat:appcompat:1.7.0'
+                    implementation 'com.google.android.material:material:1.12.0'
+                    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+                }
+            """.trimIndent(),
+            "app/src/main/res/values/themes.xml" to """
+                <resources>
+                    <style name="Theme.Repo2ApkApp" parent="Theme.Material3.DayNight.NoActionBar" />
+                </resources>
+            """.trimIndent(),
+            "app/src/main/AndroidManifest.xml" to """
+                <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+                $internetPermLine    <application
+                        android:allowBackup="true"
+                        android:label="$safeTitle"
+                        android:theme="@style/Theme.Repo2ApkApp">
+                        <activity
+                            android:name=".MainActivity"
+                            android:exported="true">
+                            <intent-filter>
+                                <action android:name="android.intent.action.MAIN" />
+                                <category android:name="android.intent.category.LAUNCHER" />
+                            </intent-filter>
+                        </activity>
+                    </application>
+                </manifest>
+            """.trimIndent(),
+            "app/src/main/java/com/repo2apk/generated/MainActivity.kt" to cleanMainActivity,
+        )
+    }
+
     fun generateAiRebuiltWorkflow(
         repoName: String,
         appTitle: String,
@@ -383,26 +500,15 @@ jobs:
         usesInternet: Boolean,
     ): String {
         val safeName = repoName.replace(Regex("[^A-Za-z0-9._-]"), "-").lowercase().ifBlank { "tool-app" }
-        val safePkgSuffix = safeName.replace(Regex("[^a-z0-9]"), "").ifBlank { "tool" }.take(20)
-        val safeTitle = appTitle
-            .replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace("\"", "&quot;")
-            .replace("'", "&apos;")
-            .ifBlank { repoName }
+        val files = generateAiAndroidProjectFiles(
+            repoName = repoName,
+            appTitle = appTitle,
+            mainActivityKt = mainActivityKt,
+            usesInternet = usesInternet,
+        )
 
-        val internetPermLine = if (usesInternet) {
-            "              <uses-permission android:name=\"android.permission.INTERNET\" />\n" +
-                "              <uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />\n"
-        } else {
-            ""
-        }
-
-        val sanitizedKt = mainActivityKt
-            .replace("REPO2APK_KOTLIN_SRC_9821", "REPO2APK_KOTLIN_SRC_SAFE")
-            .lines()
-            .joinToString("\n") { line -> "          $line" }
+        fun indentBlock(content: String): String =
+            content.lines().joinToString("\n") { "          $it" }
 
         return """
 name: Repo2APK AI-Built Android App ($safeName)
@@ -437,94 +543,31 @@ jobs:
           mkdir -p repo2apk-generated-app/app/src/main/res/values
 
           cat << 'EOF' > repo2apk-generated-app/settings.gradle
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "repo2apk-app"
-          include ":app"
+${indentBlock(files.getValue("settings.gradle"))}
           EOF
 
           cat << 'EOF' > repo2apk-generated-app/gradle.properties
-          android.useAndroidX=true
-          android.enableJetifier=true
-          org.gradle.jvmargs=-Xmx2048m
+${indentBlock(files.getValue("gradle.properties"))}
           EOF
 
           cat << 'EOF' > repo2apk-generated-app/build.gradle
-          plugins {
-              id 'com.android.application' version '8.5.2' apply false
-              id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
-          }
+${indentBlock(files.getValue("build.gradle"))}
           EOF
 
           cat << 'EOF' > repo2apk-generated-app/app/build.gradle
-          plugins {
-              id 'com.android.application'
-              id 'org.jetbrains.kotlin.android'
-          }
-          android {
-              namespace 'com.repo2apk.generated'
-              compileSdk 34
-              defaultConfig {
-                  applicationId "com.repo2apk.generated.$safePkgSuffix"
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName "1.0"
-              }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = '17'
-              }
-          }
-          dependencies {
-              implementation 'androidx.core:core-ktx:1.13.1'
-              implementation 'androidx.appcompat:appcompat:1.7.0'
-              implementation 'com.google.android.material:material:1.12.0'
-              implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
-          }
+${indentBlock(files.getValue("app/build.gradle"))}
           EOF
 
           cat << 'EOF' > repo2apk-generated-app/app/src/main/res/values/themes.xml
-          <resources>
-              <style name="Theme.Repo2ApkApp" parent="Theme.Material3.DayNight.NoActionBar" />
-          </resources>
+${indentBlock(files.getValue("app/src/main/res/values/themes.xml"))}
           EOF
 
           cat << 'EOF' > repo2apk-generated-app/app/src/main/AndroidManifest.xml
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-$internetPermLine              <application
-                  android:allowBackup="true"
-                  android:label="$safeTitle"
-                  android:theme="@style/Theme.Repo2ApkApp">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
+${indentBlock(files.getValue("app/src/main/AndroidManifest.xml"))}
           EOF
 
           cat << 'REPO2APK_KOTLIN_SRC_9821' > repo2apk-generated-app/app/src/main/java/com/repo2apk/generated/MainActivity.kt
-$sanitizedKt
+${indentBlock(files.getValue("app/src/main/java/com/repo2apk/generated/MainActivity.kt"))}
           REPO2APK_KOTLIN_SRC_9821
 
           cd repo2apk-generated-app

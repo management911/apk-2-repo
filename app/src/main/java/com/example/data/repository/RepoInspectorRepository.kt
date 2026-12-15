@@ -1,5 +1,6 @@
 package com.example.data.repository
 
+import android.content.Context
 import android.util.Base64
 import com.example.data.ai.AndroidToolGeneratorAi
 import com.example.data.local.HistoryDao
@@ -52,7 +53,8 @@ class RepoInspectorRepository(
     private val api: GitHubApiService = NetworkClient.gitHubApi,
     private val okHttp: OkHttpClient = NetworkClient.okHttpClient,
     private val historyDao: HistoryDao,
-    private val aiToolGenerator: AndroidToolGeneratorAi = AndroidToolGeneratorAi(),
+    appContext: Context? = null,
+    private val aiToolGenerator: AndroidToolGeneratorAi = AndroidToolGeneratorAi(appContext),
 ) {
     private val resultAdapter = NetworkClient.moshi.adapter(InspectionResult::class.java)
 
@@ -170,6 +172,7 @@ class RepoInspectorRepository(
                     requirementsContent = reqsText,
                     readmeContent = readmeText,
                     sourceContextSnippet = sourceSnippet,
+                    inspectedCodeFiles = representativeCodePaths,
                 )
             }
 
@@ -244,8 +247,19 @@ class RepoInspectorRepository(
 
     private fun selectRepresentativeSourcePaths(blobPaths: List<String>): List<String> {
         val ignoredDirs = listOf("node_modules/", "dist/", "build/", ".git/", "venv/", "__pycache__/", "test/", "tests/")
-        val codeExts = listOf(".py", ".js", ".ts", ".jsx", ".tsx", ".go", ".rs", ".swift", ".rb", ".php", ".java", ".kt", ".c", ".cpp", ".sh")
-        val priorityNames = listOf("main.py", "app.py", "cli.py", "index.js", "index.ts", "server.js", "app.js", "main.go", "src/main.rs", "src/lib.rs", "Package.swift")
+        val codeExts = listOf(
+            ".py", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs",
+            ".dart", ".vue", ".svelte", ".html",
+            ".go", ".rs", ".swift", ".rb", ".php",
+            ".java", ".kt", ".cs", ".c", ".cpp", ".sh"
+        )
+        val priorityNames = listOf(
+            "main.py", "app.py", "cli.py",
+            "index.js", "index.ts", "index.mjs", "server.js", "app.js",
+            "lib/main.dart", "main.dart", "app.tsx", "app.jsx", "app.vue", "index.html",
+            "main.go", "src/main.rs", "src/lib.rs", "Package.swift",
+            "MainActivity.kt", "MainActivity.java"
+        )
 
         val eligible = blobPaths.filter { path ->
             val lower = path.lowercase()

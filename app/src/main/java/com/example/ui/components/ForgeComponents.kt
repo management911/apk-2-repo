@@ -523,13 +523,18 @@ fun CloudBuildCard(
     username: String,
     cloudBuildState: CloudBuildState,
     isDownloadingArtifact: Boolean,
+    isExportingProject: Boolean,
     downloadedApkPath: String?,
     downloadedApkFile: java.io.File?,
+    exportedProjectPath: String?,
+    exportedProjectZipFile: java.io.File?,
     onGoToSettings: () -> Unit,
     onStartBuild: () -> Unit,
     onRefreshStatus: () -> Unit,
     onDownloadArtifact: () -> Unit,
     onShareBuiltApk: (java.io.File) -> Unit,
+    onExportProjectZip: () -> Unit,
+    onShareProjectZip: (java.io.File) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -537,7 +542,7 @@ fun CloudBuildCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -661,7 +666,7 @@ fun CloudBuildCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onStartBuild,
-                        enabled = !isBusy,
+                        enabled = !isBusy && !isDownloadingArtifact,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("start_cloud_build_button"),
@@ -681,7 +686,7 @@ fun CloudBuildCard(
                     }
                 }
 
-                if (cloudBuildState.artifactDownloadUrl != null) {
+                if (cloudBuildState.artifactDownloadUrl != null && downloadedApkFile == null) {
                     Button(
                         onClick = onDownloadArtifact,
                         enabled = !isDownloadingArtifact,
@@ -703,17 +708,32 @@ fun CloudBuildCard(
                 }
 
                 if (!downloadedApkPath.isNullOrBlank()) {
-                    Text(
-                        text = downloadedApkPath,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = VerdictSuccess,
-                    )
+                    Surface(
+                        color = VerdictSuccess.copy(alpha = 0.12f),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = VerdictSuccess)
+                            Text(
+                                text = appString(R.string.exported_apk_success, downloadedApkPath),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = VerdictSuccess,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                 }
 
                 if (downloadedApkFile != null && downloadedApkFile.exists()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
+                        Button(
                             onClick = { onShareBuiltApk(downloadedApkFile) },
+                            colors = ButtonDefaults.buttonColors(containerColor = VerdictSuccess, contentColor = Color.White),
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("share_built_apk_button"),
@@ -740,6 +760,51 @@ fun CloudBuildCard(
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(appString(R.string.btn_open_workflow_run))
+                    }
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+
+            OutlinedButton(
+                onClick = onExportProjectZip,
+                enabled = !isExportingProject,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("export_project_zip_button"),
+            ) {
+                if (isExportingProject) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(appString(R.string.exporting_project_zip))
+                } else {
+                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(appString(R.string.btn_export_project_zip))
+                }
+            }
+
+            if (!exportedProjectPath.isNullOrBlank() && exportedProjectZipFile != null && exportedProjectZipFile.exists()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = exportedProjectPath,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = VerdictSuccess,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    OutlinedButton(
+                        onClick = { onShareProjectZip(exportedProjectZipFile) },
+                        modifier = Modifier.testTag("share_project_zip_button"),
+                    ) {
+                        Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(appString(R.string.btn_share_project_zip))
                     }
                 }
             }

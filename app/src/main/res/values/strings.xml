@@ -59,7 +59,7 @@
     <string name="section_android_specs">مواصفات أندرويد المكتشفة</string>
     <string name="section_detected_files">الملفات الحاسمة المكتشفة</string>
     <string name="section_release_apks">ملفات APK جاهزة في الإصدارات</string>
-    <string name="section_cloud_build">البناء السحابي لملف APK عبر GitHub Actions</string>
+    <string name="section_cloud_build">بناء وتصدير ملف التثبيت (APK)</string>
     <string name="section_workflow_yaml">ملف سير عمل البناء المخصص (YAML)</string>
 
     <string name="label_application_id">معرّف التطبيق</string>
@@ -91,6 +91,12 @@
     <string name="btn_check_build_status">تحديث حالة البناء</string>
     <string name="btn_download_artifact">تنزيل أرشيف APK المبني</string>
     <string name="btn_open_workflow_run">فتح سجل البناء في المتصفح</string>
+    <string name="btn_export_project_zip">تصدير مشروع أندرويد المحوّل (ZIP)</string>
+    <string name="btn_share_project_zip">مشاركة حزمة المشروع</string>
+    <string name="exporting_project_zip">جاري تصدير حزمة أندرويد...</string>
+    <string name="exported_apk_success">تم تصدير ملف التثبيت بنجاح: %1$s</string>
+    <string name="settings_auto_export_title">بناء وتصدير APK تلقائياً بعد الفحص</string>
+    <string name="settings_auto_export_desc">عند ربط حساب GitHub، يبدأ التطبيق ببناء وتصدير ملف APK إلى التنزيلات فور فحص أي مستودع</string>
 
     <string name="build_status_idle">جاهز للبناء</string>
     <string name="build_status_forking">جاري نسخ المستودع إلى حسابك...</string>

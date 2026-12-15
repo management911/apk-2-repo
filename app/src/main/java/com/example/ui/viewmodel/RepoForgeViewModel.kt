@@ -16,7 +16,9 @@ import com.example.data.repository.RepoError
 import com.example.data.repository.RepoInspectorRepository
 import com.example.domain.CloudBuildPhase
 import com.example.domain.CloudBuildState
+import com.example.domain.CompatibilityVerdict
 import com.example.domain.InspectionResult
+import com.example.util.AndroidProjectExporter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -52,15 +54,21 @@ data class RepoForgeUiState(
     val tokenVerifyState: TokenVerifyState = TokenVerifyState.Idle,
     val isDownloadingArtifact: Boolean = false,
     val isRetryingAi: Boolean = false,
+    val isExportingProject: Boolean = false,
     val downloadedApkPath: String? = null,
     val downloadedApkFile: File? = null,
+    val exportedProjectPath: String? = null,
+    val exportedProjectZipFile: File? = null,
     val userMessage: String? = null,
 )
 
 class RepoForgeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = AppDatabase.getInstance(application)
-    private val repository = RepoInspectorRepository(historyDao = database.historyDao())
+    private val repository = RepoInspectorRepository(
+        historyDao = database.historyDao(),
+        appContext = application.applicationContext,
+    )
     private val settingsStore = SettingsStore(application)
 
     private val _uiState = MutableStateFlow(RepoForgeUiState())
@@ -100,6 +108,7 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(repoUrlInput = urlOverride) }
         }
 
+        buildPollingJob?.cancel()
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -107,26 +116,29 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
                     cloudBuildState = CloudBuildState(),
                     downloadedApkPath = null,
                     downloadedApkFile = null,
+                    exportedProjectPath = null,
+                    exportedProjectZipFile = null,
                 )
             }
 
-            val token = _uiState.value.settings.githubToken
-            val result = repository.inspectRepository(targetUrl, token) { step ->
+            val settings = _uiState.value.settings
+            val result = repository.inspectRepository(targetUrl, settings.githubToken) { step ->
                 _uiState.update { it.copy(inspectionState = InspectionUiState.Loading(step)) }
             }
 
             result.fold(
                 onSuccess = { inspection ->
-                    val isAr = _uiState.value.settings.languageCode == "ar"
+                    val currentSettings = _uiState.value.settings
+                    val isAr = currentSettings.languageCode == "ar"
                     val summaryMsg = when (inspection.verdict) {
-                        com.example.domain.CompatibilityVerdict.CONVERTIBLE_NATIVE,
-                        com.example.domain.CompatibilityVerdict.CONVERTIBLE_CROSS_PLATFORM ->
+                        CompatibilityVerdict.CONVERTIBLE_NATIVE,
+                        CompatibilityVerdict.CONVERTIBLE_CROSS_PLATFORM ->
                             if (isAr) "المشروع قابل للتحويل والتعديل إلى APK" else "Project is convertible to APK"
-                        com.example.domain.CompatibilityVerdict.CONVERTIBLE_WITH_MODS ->
+                        CompatibilityVerdict.CONVERTIBLE_WITH_MODS ->
                             if (isAr) "يمكن التحويل مع تعديل بسيط في الكود" else "Convertible with minor code modifications"
-                        com.example.domain.CompatibilityVerdict.AI_REBUILD_ANDROID ->
-                            if (isAr) "تم تحليل آلية الأداة وتجهيز تطبيق أندرويد مماثل" else "Analyzed tool logic & generated Android app"
-                        com.example.domain.CompatibilityVerdict.NOT_CONVERTIBLE ->
+                        CompatibilityVerdict.AI_REBUILD_ANDROID ->
+                            if (isAr) "تم فحص الكود وتصميم تطبيق أندرويد مماثل" else "Code analyzed & equivalent Android app built"
+                        CompatibilityVerdict.NOT_CONVERTIBLE ->
                             if (isAr) "لا يمكن تحويل هذا المشروع إلى ملف APK" else "Cannot be converted to APK"
                     }
                     _uiState.update {
@@ -137,6 +149,15 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
                         )
                     }
                     onSuccessOpen?.invoke(inspection)
+
+                    if (
+                        currentSettings.autoBuildAndExportApk &&
+                        currentSettings.githubToken.isNotBlank() &&
+                        inspection.canConvert &&
+                        inspection.generatedWorkflowYaml != null
+                    ) {
+                        startCloudBuild(inspection)
+                    }
                 },
                 onFailure = { throwable ->
                     val repoErr = (throwable as? RepoError)
@@ -153,12 +174,15 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
         val current = _uiState.value.selectedResult?.takeIf { it.fullName == fullName }
             ?: _uiState.value.history.firstOrNull { it.fullName == fullName }
         if (current != null) {
+            buildPollingJob?.cancel()
             _uiState.update {
                 it.copy(
                     selectedResult = current,
                     cloudBuildState = CloudBuildState(),
                     downloadedApkPath = null,
                     downloadedApkFile = null,
+                    exportedProjectPath = null,
+                    exportedProjectZipFile = null,
                 )
             }
         }
@@ -176,6 +200,15 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
                     inspectionState = InspectionUiState.Success(updated),
                     userMessage = updated.aiGenerationError,
                 )
+            }
+            val currentSettings = _uiState.value.settings
+            if (
+                currentSettings.autoBuildAndExportApk &&
+                currentSettings.githubToken.isNotBlank() &&
+                updated.canConvert &&
+                updated.generatedWorkflowYaml != null
+            ) {
+                startCloudBuild(updated)
             }
         }
     }
@@ -195,6 +228,12 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
     fun setLanguage(languageCode: String) {
         viewModelScope.launch {
             settingsStore.setLanguage(languageCode)
+        }
+    }
+
+    fun setAutoBuildAndExportApk(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsStore.setAutoBuildAndExportApk(enabled)
         }
     }
 
@@ -232,6 +271,13 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
 
         buildPollingJob?.cancel()
         buildPollingJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    downloadedApkPath = null,
+                    downloadedApkFile = null,
+                )
+            }
+
             val finalInitial = repository.startCloudBuild(
                 inspection = inspection,
                 token = settings.githubToken,
@@ -257,6 +303,13 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
                 current = repository.fetchLatestRunState(owner, repo, auth)
                 _uiState.update { it.copy(cloudBuildState = current) }
             }
+
+            if (
+                current.phase == CloudBuildPhase.COMPLETED_SUCCESS &&
+                current.artifactDownloadUrl != null
+            ) {
+                downloadBuiltArtifactApk()
+            }
         }
     }
 
@@ -269,13 +322,21 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             val refreshed = repository.fetchLatestRunState(owner, repo, auth)
             _uiState.update { it.copy(cloudBuildState = refreshed) }
+            if (
+                refreshed.phase == CloudBuildPhase.COMPLETED_SUCCESS &&
+                refreshed.artifactDownloadUrl != null &&
+                _uiState.value.downloadedApkFile == null &&
+                !_uiState.value.isDownloadingArtifact
+            ) {
+                downloadBuiltArtifactApk()
+            }
         }
     }
 
     fun downloadBuiltArtifactApk() {
         val artifactUrl = _uiState.value.cloudBuildState.artifactDownloadUrl ?: return
         val token = _uiState.value.settings.githubToken
-        if (token.isBlank()) return
+        if (token.isBlank() || _uiState.value.isDownloadingArtifact) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isDownloadingArtifact = true) }
@@ -284,12 +345,18 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
             result.fold(
                 onSuccess = { apkFile ->
                     val savedLabel = saveApkToDownloads(apkFile)
+                    val isAr = _uiState.value.settings.languageCode == "ar"
+                    val msg = if (isAr) {
+                        "تم تصدير ملف التثبيت إلى: $savedLabel"
+                    } else {
+                        "Exported installer APK to: $savedLabel"
+                    }
                     _uiState.update {
                         it.copy(
                             isDownloadingArtifact = false,
                             downloadedApkPath = savedLabel,
                             downloadedApkFile = apkFile,
-                            userMessage = savedLabel,
+                            userMessage = msg,
                         )
                     }
                 },
@@ -298,6 +365,45 @@ class RepoForgeViewModel(application: Application) : AndroidViewModel(applicatio
                         it.copy(
                             isDownloadingArtifact = false,
                             userMessage = err.message ?: "Download failed",
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun exportConvertedAndroidProject(inspection: InspectionResult) {
+        if (_uiState.value.isExportingProject) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isExportingProject = true) }
+            val result = withContext(Dispatchers.IO) {
+                AndroidProjectExporter.exportConvertedProjectZip(
+                    context = getApplication<Application>(),
+                    result = inspection,
+                )
+            }
+            result.fold(
+                onSuccess = { bundle ->
+                    val isAr = _uiState.value.settings.languageCode == "ar"
+                    val msg = if (isAr) {
+                        "تم تصدير مشروع أندرويد المحوّل إلى: ${bundle.downloadsLabel}"
+                    } else {
+                        "Exported converted Android project to: ${bundle.downloadsLabel}"
+                    }
+                    _uiState.update {
+                        it.copy(
+                            isExportingProject = false,
+                            exportedProjectPath = bundle.downloadsLabel,
+                            exportedProjectZipFile = bundle.zipFile,
+                            userMessage = msg,
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            isExportingProject = false,
+                            userMessage = err.message ?: "Export failed",
                         )
                     }
                 },

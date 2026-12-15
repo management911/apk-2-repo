@@ -3,6 +3,7 @@ package com.example.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -15,6 +16,7 @@ data class UserSettings(
     val languageCode: String = "ar",
     val githubToken: String = "",
     val githubUsername: String = "",
+    val autoBuildAndExportApk: Boolean = true,
 )
 
 class SettingsStore(private val context: Context) {
@@ -23,6 +25,7 @@ class SettingsStore(private val context: Context) {
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
         val GITHUB_TOKEN = stringPreferencesKey("github_token")
         val GITHUB_USERNAME = stringPreferencesKey("github_username")
+        val AUTO_BUILD_EXPORT_APK = booleanPreferencesKey("auto_build_export_apk")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -30,12 +33,19 @@ class SettingsStore(private val context: Context) {
             languageCode = prefs[Keys.LANGUAGE_CODE] ?: "ar",
             githubToken = prefs[Keys.GITHUB_TOKEN] ?: "",
             githubUsername = prefs[Keys.GITHUB_USERNAME] ?: "",
+            autoBuildAndExportApk = prefs[Keys.AUTO_BUILD_EXPORT_APK] ?: true,
         )
     }
 
     suspend fun setLanguage(languageCode: String) {
         context.dataStore.edit { prefs ->
             prefs[Keys.LANGUAGE_CODE] = languageCode
+        }
+    }
+
+    suspend fun setAutoBuildAndExportApk(enabled: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.AUTO_BUILD_EXPORT_APK] = enabled
         }
     }
 

@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +61,7 @@ fun SettingsScreen(
     settings: UserSettings,
     tokenVerifyState: TokenVerifyState,
     onLanguageSelected: (String) -> Unit,
+    onAutoBuildToggle: (Boolean) -> Unit,
     onSaveToken: (String) -> Unit,
     onRemoveToken: () -> Unit,
     modifier: Modifier = Modifier,
@@ -122,6 +124,41 @@ fun SettingsScreen(
                             modifier = Modifier.testTag("lang_en_chip"),
                         )
                     }
+                }
+            }
+
+            // Auto Build & Export Switch Card
+            Card(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = appString(R.string.settings_auto_export_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = appString(R.string.settings_auto_export_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = settings.autoBuildAndExportApk,
+                        onCheckedChange = onAutoBuildToggle,
+                        modifier = Modifier.testTag("auto_export_switch"),
+                    )
                 }
             }
 

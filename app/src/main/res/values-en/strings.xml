@@ -59,7 +59,7 @@
     <string name="section_android_specs">Detected Android Configuration</string>
     <string name="section_detected_files">Key Build Files Found</string>
     <string name="section_release_apks">Pre-Built APKs in GitHub Releases</string>
-    <string name="section_cloud_build">Cloud APK Build via GitHub Actions</string>
+    <string name="section_cloud_build">Build &amp; Export Installer (APK)</string>
     <string name="section_workflow_yaml">Generated Build Workflow (YAML)</string>
 
     <string name="label_application_id">Application ID</string>
@@ -91,6 +91,12 @@
     <string name="btn_check_build_status">Refresh Build Status</string>
     <string name="btn_download_artifact">Download Built APK Archive</string>
     <string name="btn_open_workflow_run">Open Build Logs in Browser</string>
+    <string name="btn_export_project_zip">Export Converted Android Project (ZIP)</string>
+    <string name="btn_share_project_zip">Share Project Bundle</string>
+    <string name="exporting_project_zip">Exporting Android bundle...</string>
+    <string name="exported_apk_success">Installer APK exported: %1$s</string>
+    <string name="settings_auto_export_title">Auto-build &amp; export APK after inspection</string>
+    <string name="settings_auto_export_desc">When GitHub is connected, automatically builds and exports the APK to Downloads right after inspecting a repo</string>
 
     <string name="build_status_idle">Ready to build</string>
     <string name="build_status_forking">Forking repository to your account...</string>

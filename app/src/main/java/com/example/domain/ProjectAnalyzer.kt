@@ -14,6 +14,7 @@ data class FetchedBuildFiles(
     val requirementsContent: String? = null,
     val readmeContent: String? = null,
     val sourceContextSnippet: String? = null,
+    val inspectedCodeFiles: List<String> = emptyList(),
 )
 
 object ProjectAnalyzer {
@@ -95,6 +96,7 @@ object ProjectAnalyzer {
         if (detectedFiles.isEmpty()) {
             detectedFiles.addAll(blobPaths.take(6))
         }
+        detectedFiles.addAll(files.inspectedCodeFiles)
 
         val releaseApks = releases.flatMap { rel ->
             rel.assets
@@ -342,8 +344,9 @@ object ProjectAnalyzer {
                     it.endsWith(".txt", ignoreCase = true) ||
                     it.equals("LICENSE", ignoreCase = true)
             } -> {
-                val hasMeaningfulDocs = !files.readmeContent.isNullOrBlank() &&
-                    files.readmeContent.trim().length >= 80
+                val hasMeaningfulDocs = (!files.readmeContent.isNullOrBlank() &&
+                    files.readmeContent.trim().length >= 80) ||
+                    (!repo.description.isNullOrBlank() && repo.description.trim().length >= 40)
                 if (hasMeaningfulDocs) {
                     verdict = CompatibilityVerdict.AI_REBUILD_ANDROID
                     stack = ProjectStack.DOCS_OR_EMPTY

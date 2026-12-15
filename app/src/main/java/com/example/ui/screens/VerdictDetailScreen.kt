@@ -56,14 +56,19 @@ fun VerdictDetailScreen(
     cloudBuildState: CloudBuildState,
     isDownloadingArtifact: Boolean,
     isRetryingAi: Boolean,
+    isExportingProject: Boolean,
     downloadedApkPath: String?,
     downloadedApkFile: java.io.File?,
+    exportedProjectPath: String?,
+    exportedProjectZipFile: java.io.File?,
     onBack: () -> Unit,
     onGoToSettings: () -> Unit,
     onStartCloudBuild: () -> Unit,
     onRefreshBuildStatus: () -> Unit,
     onDownloadArtifact: () -> Unit,
     onShareBuiltApk: (java.io.File) -> Unit,
+    onExportProjectZip: () -> Unit,
+    onShareProjectZip: (java.io.File) -> Unit,
     onRetryAi: () -> Unit,
     onFeedback: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -135,6 +140,34 @@ fun VerdictDetailScreen(
                     )
                 }
 
+                if (result.canConvert && result.generatedWorkflowYaml != null) {
+                    CloudBuildCard(
+                        hasToken = hasGitHubToken,
+                        username = githubUsername,
+                        cloudBuildState = cloudBuildState,
+                        isDownloadingArtifact = isDownloadingArtifact,
+                        isExportingProject = isExportingProject,
+                        downloadedApkPath = downloadedApkPath,
+                        downloadedApkFile = downloadedApkFile,
+                        exportedProjectPath = exportedProjectPath,
+                        exportedProjectZipFile = exportedProjectZipFile,
+                        onGoToSettings = onGoToSettings,
+                        onStartBuild = onStartCloudBuild,
+                        onRefreshStatus = onRefreshBuildStatus,
+                        onDownloadArtifact = onDownloadArtifact,
+                        onShareBuiltApk = onShareBuiltApk,
+                        onExportProjectZip = onExportProjectZip,
+                        onShareProjectZip = onShareProjectZip,
+                    )
+                }
+
+                if (result.canConvert || result.releaseApks.isNotEmpty()) {
+                    ReleaseApksCard(
+                        apks = result.releaseApks,
+                        onFeedback = onFeedback,
+                    )
+                }
+
                 if (result.adaptationSteps.isNotEmpty()) {
                     AdaptationStepsCard(
                         steps = result.adaptationSteps,
@@ -183,28 +216,7 @@ fun VerdictDetailScreen(
                     }
                 }
 
-                if (result.canConvert || result.releaseApks.isNotEmpty()) {
-                    ReleaseApksCard(
-                        apks = result.releaseApks,
-                        onFeedback = onFeedback,
-                    )
-                }
-
                 if (result.canConvert && result.generatedWorkflowYaml != null) {
-                    CloudBuildCard(
-                        hasToken = hasGitHubToken,
-                        username = githubUsername,
-                        cloudBuildState = cloudBuildState,
-                        isDownloadingArtifact = isDownloadingArtifact,
-                        downloadedApkPath = downloadedApkPath,
-                        downloadedApkFile = downloadedApkFile,
-                        onGoToSettings = onGoToSettings,
-                        onStartBuild = onStartCloudBuild,
-                        onRefreshStatus = onRefreshBuildStatus,
-                        onDownloadArtifact = onDownloadArtifact,
-                        onShareBuiltApk = onShareBuiltApk,
-                    )
-
                     result.generatedKotlinCode?.let { ktCode ->
                         GeneratedAndroidSourceCard(
                             kotlinCode = ktCode,

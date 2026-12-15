@@ -1,8 +1,12 @@
 package com.example.data.ai
 
+import android.content.Context
 import android.util.Log
 import com.example.domain.BilingualText
+import com.example.util.configureAppCheck
+import com.example.util.ensureFirebaseInitialized
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.QuotaExceededException
@@ -21,8 +25,8 @@ import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
 private const val TAG = "AndroidToolGenAI"
-private const val PRIMARY_TIMEOUT_MS = 25_000L
-private const val FALLBACK_TIMEOUT_MS = 35_000L
+private const val PRIMARY_TIMEOUT_MS = 40_000L
+private const val FALLBACK_TIMEOUT_MS = 45_000L
 
 private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
 private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
@@ -46,7 +50,9 @@ data class GeneratedAndroidTool(
     val mainActivityKt: String,
 )
 
-class AndroidToolGeneratorAi {
+class AndroidToolGeneratorAi(
+    private val appContext: Context? = null,
+) {
 
     private val generatedAppSchema = Schema.obj(
         properties = mapOf(
@@ -103,8 +109,21 @@ class AndroidToolGeneratorAi {
         }
     }
 
+    private fun resolveFirebaseApp(): FirebaseApp {
+        val ctx = appContext
+        return if (ctx != null) {
+            val app = ensureFirebaseInitialized(ctx)
+            configureAppCheck(ctx, null)
+            app
+        } else {
+            FirebaseApp.getInstance()
+        }
+    }
+
+    private fun aiClient() = Firebase.ai(app = resolveFirebaseApp())
+
     private val primaryModel by lazy {
-        Firebase.ai.generativeModel(
+        aiClient().generativeModel(
             modelName = "gemini-4-hydrogen",
             generationConfig = buildConfig(ThinkingLevel.LOW),
             systemInstruction = content { text(systemText) },
@@ -112,7 +131,7 @@ class AndroidToolGeneratorAi {
     }
 
     private val fallbackModel by lazy {
-        Firebase.ai.generativeModel(
+        aiClient().generativeModel(
             modelName = "gemini-3.5-flash-lite",
             generationConfig = buildConfig(ThinkingLevel.MINIMAL),
             systemInstruction = content { text(systemText) },
