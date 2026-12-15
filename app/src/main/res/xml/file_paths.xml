@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_apks" path="shared/" />
+    <cache-path name="built_apks" path="apks/" />
+    <files-path name="internal_apks" path="apks/" />
+    <external-files-path name="ext_downloads" path="Download/" />
+</paths>

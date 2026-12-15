@@ -1,0 +1,151 @@
+<resources>
+    <string name="app_name">Repo2APK</string>
+    <string name="nav_inspector">Inspect</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_about">About</string>
+    <string name="hero_badge">GitHub to Android APK Analyzer</string>
+    <string name="hero_title">Inspect any repo &amp; build an APK</string>
+    <string name="hero_subtitle">Paste a GitHub repository URL to inspect build files and determine whether it can be converted into an Android APK</string>
+    <string name="input_repo_label">GitHub Repository URL</string>
+    <string name="input_repo_hint">https://github.com/owner/repo or owner/repo</string>
+    <string name="btn_inspect">Inspect Project</string>
+    <string name="btn_inspecting">Inspecting Repository...</string>
+    <string name="btn_clear">Clear</string>
+    <string name="btn_paste">Paste</string>
+    <string name="quick_samples_title">Quick Sample Repositories</string>
+    <string name="sample_android">Native Android</string>
+    <string name="sample_flutter">Flutter</string>
+    <string name="sample_non_android">Non-Android Tool</string>
+
+    <string name="step_parsing_url">Parsing GitHub URL...</string>
+    <string name="step_fetching_repo">Fetching repository metadata...</string>
+    <string name="step_scanning_tree">Scanning file tree &amp; dependencies...</string>
+    <string name="step_reading_configs">Reading README, configs &amp; source files...</string>
+    <string name="step_checking_releases">Checking published APK releases...</string>
+    <string name="step_analyzing_tool_ai">Analyzing tool workflow &amp; generating Android app...</string>
+
+    <string name="verdict_convertible_native">Project is Convertible &amp; Adaptable — Native Android</string>
+    <string name="verdict_convertible_cross">Project is Convertible &amp; Adaptable — Cross-Platform</string>
+    <string name="verdict_convertible_mods">Convertible with Minor Code Modifications</string>
+    <string name="verdict_ai_rebuild">No Android Files — Built Equivalent Android App for APK</string>
+    <string name="verdict_not_convertible">Cannot Be Converted to APK</string>
+
+    <string name="verdict_yes_badge">Convertible</string>
+    <string name="verdict_mods_badge">Minor Mods</string>
+    <string name="verdict_ai_badge">AI Built App</string>
+    <string name="verdict_no_badge">Not Convertible</string>
+
+    <string name="stack_native_android">Android Native (Gradle)</string>
+    <string name="stack_flutter">Flutter (Android Target)</string>
+    <string name="stack_react_native">React Native / Expo</string>
+    <string name="stack_capacitor">Capacitor / Cordova</string>
+    <string name="stack_web_app">Web App (HTML/JS)</string>
+    <string name="stack_python_mobile">Python Mobile (Kivy / Flet)</string>
+    <string name="stack_ios_only">iOS / Swift Only</string>
+    <string name="stack_library_only">Library Module Only (No App Entry)</string>
+    <string name="stack_backend_cli">Backend Server or CLI Tool</string>
+    <string name="stack_docs_empty">Documentation or Empty Repo</string>
+    <string name="stack_unsupported">Unsupported Platform</string>
+
+    <string name="section_analysis_reasons">Technical Inspection Verdict</string>
+    <string name="section_tool_how_it_works">How the Tool Works &amp; Generated App</string>
+    <string name="section_code_modifications">Implemented Features &amp; Adaptations</string>
+    <string name="section_generated_kotlin">Generated Native App Code (MainActivity.kt)</string>
+    <string name="btn_copy_kotlin">Copy MainActivity.kt</string>
+    <string name="btn_retry_ai_build">Retry Tool Analysis &amp; Code Gen</string>
+    <string name="ai_retrying">Analyzing tool &amp; generating code...</string>
+    <string name="ai_error_prefix">Tool analysis failed: %1$s</string>
+    <string name="section_android_specs">Detected Android Configuration</string>
+    <string name="section_detected_files">Key Build Files Found</string>
+    <string name="section_release_apks">Pre-Built APKs in GitHub Releases</string>
+    <string name="section_cloud_build">Cloud APK Build via GitHub Actions</string>
+    <string name="section_workflow_yaml">Generated Build Workflow (YAML)</string>
+
+    <string name="label_application_id">Application ID</string>
+    <string name="label_min_sdk">Min SDK</string>
+    <string name="label_target_sdk">Target SDK</string>
+    <string name="label_compile_sdk">Compile SDK</string>
+    <string name="label_build_system">Build System</string>
+    <string name="label_gradle_wrapper">Gradle Wrapper (gradlew)</string>
+    <string name="label_present">Present</string>
+    <string name="label_missing">Missing</string>
+    <string name="label_unknown">Not specified</string>
+    <string name="label_stars">%1$d stars</string>
+    <string name="label_default_branch">Branch: %1$s</string>
+
+    <string name="no_release_apks">No pre-built .apk assets are published in GitHub Releases yet.</string>
+    <string name="btn_download_apk">Download APK</string>
+    <string name="btn_open_release">View Release</string>
+    <string name="btn_copy_yaml">Copy YAML</string>
+    <string name="btn_share_yaml">Share Workflow</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="download_started">Downloading %1$s via Download Manager</string>
+    <string name="download_failed">Failed to start download: %1$s</string>
+
+    <string name="cloud_build_desc_no_token">To compile source code into a real APK in the cloud, add a GitHub Personal Access Token (repo &amp; workflow scopes) in Settings. The app will fork, configure GitHub Actions, trigger a real build, and fetch the resulting APK artifact.</string>
+    <string name="cloud_build_desc_ready">Connected as @%1$s. You can trigger a real GitHub Actions cloud build to compile an installable APK.</string>
+    <string name="btn_go_to_settings">Connect GitHub in Settings</string>
+    <string name="btn_create_github_token">Create GitHub Token (PAT)</string>
+    <string name="btn_start_cloud_build">Build APK Now</string>
+    <string name="btn_check_build_status">Refresh Build Status</string>
+    <string name="btn_download_artifact">Download Built APK Archive</string>
+    <string name="btn_open_workflow_run">Open Build Logs in Browser</string>
+
+    <string name="build_status_idle">Ready to build</string>
+    <string name="build_status_forking">Forking repository to your account...</string>
+    <string name="build_status_configuring">Adding APK build workflow...</string>
+    <string name="build_status_triggering">Dispatching GitHub Actions build...</string>
+    <string name="build_status_queued">Queued on GitHub Actions...</string>
+    <string name="build_status_in_progress">Compiling APK on GitHub runner...</string>
+    <string name="build_status_success">APK built successfully!</string>
+    <string name="build_status_failure">Cloud build failed — check run logs</string>
+
+    <string name="history_title">Inspection History</string>
+    <string name="history_empty_title">No inspections yet</string>
+    <string name="history_empty_subtitle">Inspect any GitHub repository and your results will appear here</string>
+    <string name="btn_clear_history">Clear History</string>
+    <string name="btn_delete_item">Delete</string>
+
+    <string name="settings_title">Settings &amp; Cloud Build</string>
+    <string name="settings_language_title">Interface Language</string>
+    <string name="settings_language_ar">العربية</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_token_title">GitHub Access Token (Optional for Cloud Build)</string>
+    <string name="settings_token_desc">Inspecting repositories and downloading published release APKs require no token. A GitHub Personal Access Token (with repo and workflow scopes) is only needed to trigger cloud APK builds via GitHub Actions.</string>
+    <string name="settings_token_label">GitHub Personal Access Token</string>
+    <string name="settings_token_hint">ghp_... or github_pat_...</string>
+    <string name="btn_save_token">Save &amp; Verify Token</string>
+    <string name="btn_remove_token">Remove Token</string>
+    <string name="token_verified_user">Verified: connected as @%1$s</string>
+    <string name="token_invalid">Invalid token or verification failed</string>
+    <string name="token_removed">GitHub token removed</string>
+    <string name="settings_how_it_works_title">How Conversion Works</string>
+    <string name="settings_how_it_works_body">1. Inspects the live repository file tree via GitHub REST API.\n2. Detects Gradle, AndroidManifest, Flutter, React Native, or wrappable Web targets.\n3. Downloads pre-built APKs from Releases directly, or builds fresh APKs on GitHub Actions using the tailored YAML workflow.</string>
+
+    <string name="error_invalid_url">Invalid URL. Enter a valid GitHub repository URL like https://github.com/owner/repo</string>
+    <string name="error_repo_not_found">Repository not found or is private.</string>
+    <string name="error_rate_limit">GitHub API rate limit reached. Add a GitHub token in Settings for 5,000 requests/hour.</string>
+    <string name="error_network">Unable to reach GitHub. Check your internet connection.</string>
+    <string name="btn_back">Back</string>
+
+    <string name="about_title">About App</string>
+    <string name="about_developer_label">Developer</string>
+    <string name="about_developer_credit">تم التطوير بواسطة مستور الحربي\nby mastoor alharbi</string>
+    <string name="about_version_label">Version 1.0 • Android</string>
+    <string name="about_desc">Inspect any GitHub repository, compile real installable APKs from compatible or adaptable projects, and share the app installer directly to other devices.</string>
+    <string name="share_app_title">Send &amp; Share App to Another Device</string>
+    <string name="share_app_desc">Send this app’s installer package (Repo2APK.apk) directly to another Android device via Quick Share, Bluetooth, or messaging apps so it can be installed immediately.</string>
+    <string name="btn_send_app_apk">Send App Installer (APK)</string>
+    <string name="btn_save_app_apk">Save APK to Downloads</string>
+    <string name="btn_open_downloads">Open Downloads to Install</string>
+    <string name="btn_share_built_apk">Share Built APK to Another Device</string>
+    <string name="install_guide_title">How to Install on Receiving Device</string>
+    <string name="install_guide_body">1. Tap “Send App Installer (APK)” and select Quick Share, Bluetooth, or a messaging app.\n2. On the receiving device, open the received Repo2APK-v1.0.apk file.\n3. Allow “Install unknown apps” if prompted by Android to complete installation.</string>
+    <string name="app_apk_saved">Installer saved to: %1$s</string>
+    <string name="app_apk_share_error">Could not prepare APK for sharing: %1$s</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_cut">Cut</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_select_all">Select All</string>
+</resources>

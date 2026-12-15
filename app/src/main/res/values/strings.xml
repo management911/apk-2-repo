@@ -1,0 +1,151 @@
+<resources>
+    <string name="app_name">Repo2APK</string>
+    <string name="nav_inspector">الفحص</string>
+    <string name="nav_history">السجل</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_about">حول</string>
+    <string name="hero_badge">محلل مشاريع GitHub إلى APK</string>
+    <string name="hero_title">افحص أي مستودع وحوّله إلى APK</string>
+    <string name="hero_subtitle">ضع رابط مشروع من GitHub لفحص ملفات البناء وتحديد إمكانية تحويله لتطبيق أندرويد</string>
+    <string name="input_repo_label">رابط مستودع GitHub</string>
+    <string name="input_repo_hint">https://github.com/owner/repo أو owner/repo</string>
+    <string name="btn_inspect">فحص المشروع الآن</string>
+    <string name="btn_inspecting">جاري فحص المستودع...</string>
+    <string name="btn_clear">مسح</string>
+    <string name="btn_paste">لصق</string>
+    <string name="quick_samples_title">أمثلة سريعة للتجربة</string>
+    <string name="sample_android">أندرويد أصلي</string>
+    <string name="sample_flutter">فلاتر</string>
+    <string name="sample_non_android">أداة بلغة أخرى</string>
+
+    <string name="step_parsing_url">تحليل رابط GitHub...</string>
+    <string name="step_fetching_repo">جلب بيانات المستودع من GitHub...</string>
+    <string name="step_scanning_tree">فحص شجرة الملفات والاعتماديات...</string>
+    <string name="step_reading_configs">قراءة ملفات المشروع والشرح والكود...</string>
+    <string name="step_checking_releases">التحقق من ملفات APK الجاهزة والإصدارات...</string>
+    <string name="step_analyzing_tool_ai">فهم آلية عمل الأداة وتصميم تطبيق أندرويد مماثل...</string>
+
+    <string name="verdict_convertible_native">المشروع قابل للتحويل والتعديل — تطبيق أندرويد أصلي</string>
+    <string name="verdict_convertible_cross">المشروع قابل للتحويل والتعديل — مشروع متعدد المنصات</string>
+    <string name="verdict_convertible_mods">يمكن التحويل مع تعديل بسيط في الكود</string>
+    <string name="verdict_ai_rebuild">لا توجد ملفات أندرويد — تم تصميم تطبيق مماثل للأداة لإنتاج APK</string>
+    <string name="verdict_not_convertible">لا يمكن تحويل هذا المشروع إلى ملف APK</string>
+
+    <string name="verdict_yes_badge">قابل للتحويل</string>
+    <string name="verdict_mods_badge">تعديل بسيط</string>
+    <string name="verdict_ai_badge">تطبيق مماثل</string>
+    <string name="verdict_no_badge">غير قابل للتحويل</string>
+
+    <string name="stack_native_android">Android Native (Gradle)</string>
+    <string name="stack_flutter">Flutter (Android Target)</string>
+    <string name="stack_react_native">React Native / Expo</string>
+    <string name="stack_capacitor">Capacitor / Cordova</string>
+    <string name="stack_web_app">Web App (HTML/JS)</string>
+    <string name="stack_python_mobile">Python Mobile (Kivy / Flet)</string>
+    <string name="stack_ios_only">iOS / Swift فقط</string>
+    <string name="stack_library_only">مكتبة برمجية (Library) بدون تطبيق</string>
+    <string name="stack_backend_cli">خادم أو أداة سطر أوامر</string>
+    <string name="stack_docs_empty">وثائق أو مستودع فارغ</string>
+    <string name="stack_unsupported">منصة غير مدعومة</string>
+
+    <string name="section_analysis_reasons">نتائج الفحص التقني</string>
+    <string name="section_tool_how_it_works">كيف تعمل الأداة والتطبيق المولّد</string>
+    <string name="section_code_modifications">الميزات والتعديلات المطبّقة في التطبيق</string>
+    <string name="section_generated_kotlin">كود التطبيق الفعلي المولّد (MainActivity.kt)</string>
+    <string name="btn_copy_kotlin">نسخ MainActivity.kt</string>
+    <string name="btn_retry_ai_build">إعادة تحليل الأداة وتوليد التطبيق</string>
+    <string name="ai_retrying">جاري تحليل الأداة وبناء الكود...</string>
+    <string name="ai_error_prefix">تعذر تحليل الأداة وتوليد التطبيق: %1$s</string>
+    <string name="section_android_specs">مواصفات أندرويد المكتشفة</string>
+    <string name="section_detected_files">الملفات الحاسمة المكتشفة</string>
+    <string name="section_release_apks">ملفات APK جاهزة في الإصدارات</string>
+    <string name="section_cloud_build">البناء السحابي لملف APK عبر GitHub Actions</string>
+    <string name="section_workflow_yaml">ملف سير عمل البناء المخصص (YAML)</string>
+
+    <string name="label_application_id">معرّف التطبيق</string>
+    <string name="label_min_sdk">أدنى إصدار (minSdk)</string>
+    <string name="label_target_sdk">الإصدار المستهدف (targetSdk)</string>
+    <string name="label_compile_sdk">إصدار الترجمة (compileSdk)</string>
+    <string name="label_build_system">نظام البناء</string>
+    <string name="label_gradle_wrapper">مُغلّف Gradle (gradlew)</string>
+    <string name="label_present">متوفر</string>
+    <string name="label_missing">غير موجود</string>
+    <string name="label_unknown">غير محدد</string>
+    <string name="label_stars">%1$d نجمة</string>
+    <string name="label_default_branch">الفرع: %1$s</string>
+
+    <string name="no_release_apks">لم ينشر المطور ملفات .apk جاهزة في قسم Releases حتى الآن.</string>
+    <string name="btn_download_apk">تنزيل APK</string>
+    <string name="btn_open_release">عرض الإصدار</string>
+    <string name="btn_copy_yaml">نسخ الكود</string>
+    <string name="btn_share_yaml">مشاركة الملف</string>
+    <string name="copied_to_clipboard">تم النسخ إلى الحافظة</string>
+    <string name="download_started">بدأ تنزيل %1$s عبر مدير التنزيلات</string>
+    <string name="download_failed">تعذر بدء التنزيل: %1$s</string>
+
+    <string name="cloud_build_desc_no_token">لتحويل الكود المصدري إلى ملف APK فعلي سحابياً، أضف رمز GitHub (PAT) بصلاحية repo و workflow في الإعدادات ليقوم التطبيق بنسخ المشروع وتشغيل البناء على خوادم GitHub Actions وجلب ملف APK الناتج.</string>
+    <string name="cloud_build_desc_ready">متصل بحساب %1$s. يمكنك الآن تشغيل بناء سحابي حقيقي على GitHub Actions لإنتاج ملف APK قابل للتثبيت.</string>
+    <string name="btn_go_to_settings">ربط حساب GitHub في الإعدادات</string>
+    <string name="btn_create_github_token">إنشاء رمز GitHub (PAT) تلقائياً</string>
+    <string name="btn_start_cloud_build">إنتاج ملف APK الآن</string>
+    <string name="btn_check_build_status">تحديث حالة البناء</string>
+    <string name="btn_download_artifact">تنزيل أرشيف APK المبني</string>
+    <string name="btn_open_workflow_run">فتح سجل البناء في المتصفح</string>
+
+    <string name="build_status_idle">جاهز للبناء</string>
+    <string name="build_status_forking">جاري نسخ المستودع إلى حسابك...</string>
+    <string name="build_status_configuring">جاري إضافة ملف سير عمل البناء...</string>
+    <string name="build_status_triggering">جاري إرسال أمر بناء APK...</string>
+    <string name="build_status_queued">في قائمة انتظار GitHub Actions...</string>
+    <string name="build_status_in_progress">جاري ترجمة الكود وبناء APK على الخادم...</string>
+    <string name="build_status_success">تم بناء ملف APK بنجاح!</string>
+    <string name="build_status_failure">فشل البناء على الخادم — راجع سجل التشغيل</string>
+
+    <string name="history_title">سجل الفحوصات السابقة</string>
+    <string name="history_empty_title">لا توجد فحوصات محفوظة بعد</string>
+    <string name="history_empty_subtitle">افحص أي مستودع GitHub وستظهر نتائجه هنا للوصول السريع</string>
+    <string name="btn_clear_history">مسح السجل</string>
+    <string name="btn_delete_item">حذف</string>
+
+    <string name="settings_title">الإعدادات والربط السحابي</string>
+    <string name="settings_language_title">لغة الواجهة</string>
+    <string name="settings_language_ar">العربية</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_token_title">رمز وصول GitHub (اختياري للبناء السحابي)</string>
+    <string name="settings_token_desc">الفحص وتنزيل ملفات Releases لا يتطلبان أي رمز. تحتاج رمز GitHub Personal Access Token (بصلاحية repo و workflow) فقط إذا أردت تشغيل بناء سحابي عبر GitHub Actions.</string>
+    <string name="settings_token_label">GitHub Personal Access Token</string>
+    <string name="settings_token_hint">ghp_... أو github_pat_...</string>
+    <string name="btn_save_token">حفظ والتحقق من الرمز</string>
+    <string name="btn_remove_token">إزالة الرمز</string>
+    <string name="token_verified_user">تم التحقق: متصل كـ @%1$s</string>
+    <string name="token_invalid">الرمز غير صالح أو تعذر التحقق منه</string>
+    <string name="token_removed">تمت إزالة رمز GitHub</string>
+    <string name="settings_how_it_works_title">كيف يعمل التحويل؟</string>
+    <string name="settings_how_it_works_body">1. يفحص التطبيق شجرة الملفات الحقيقية في المستودع عبر GitHub API.\n2. يتحقق من وجود Gradle و AndroidManifest أو أُطر متوافقة مثل Flutter و React Native.\n3. إذا وُجد ملف APK منشور مسبقاً في Releases يمكنك تنزيله فوراً، أو تشغيل بناء حقيقي عبر GitHub Actions أو تصدير ملف سير العمل YAML.</string>
+
+    <string name="error_invalid_url">الرابط غير صالح. أدخل رابط مستودع GitHub صحيح مثل: https://github.com/owner/repo</string>
+    <string name="error_repo_not_found">المستودع غير موجود أو خاص (Private).</string>
+    <string name="error_rate_limit">تم تجاوز حد طلبات GitHub API المجاني. أضف رمز GitHub في الإعدادات لزيادة الحد إلى 5000 طلب/ساعة.</string>
+    <string name="error_network">تعذر الاتصال بـ GitHub. تحقق من اتصال الإنترنت.</string>
+    <string name="btn_back">رجوع</string>
+
+    <string name="about_title">حول التطبيق</string>
+    <string name="about_developer_label">تطوير التطبيق</string>
+    <string name="about_developer_credit">تم التطوير بواسطة مستور الحربي\nby mastoor alharbi</string>
+    <string name="about_version_label">الإصدار 1.0 • أندرويد</string>
+    <string name="about_desc">أداة متكاملة لفحص مستودعات GitHub وإنتاج ملفات تثبيت APK حقيقية للمشاريع المتوافقة أو القابلة للتعديل، مع إمكانية مشاركة التطبيق وتثبيته على الأجهزة الأخرى.</string>
+    <string name="share_app_title">إرسال ومشاركة التطبيق لجهاز آخر</string>
+    <string name="share_app_desc">أرسل ملف التثبيت الرسمي (Repo2APK.apk) مباشرة إلى أي جهاز أندرويد آخر عبر المشاركة السريعة (Quick Share) أو البلوتوث أو تطبيقات المراسلة لتثبيته فوراً.</string>
+    <string name="btn_send_app_apk">إرسال ملف التطبيق (APK) لجهاز آخر</string>
+    <string name="btn_save_app_apk">حفظ APK في التنزيلات للتثبيت</string>
+    <string name="btn_open_downloads">فتح مجلد التنزيلات للتثبيت</string>
+    <string name="btn_share_built_apk">إرسال ملف APK المبني لجهاز آخر</string>
+    <string name="install_guide_title">طريقة التثبيت على الجهاز المستلم</string>
+    <string name="install_guide_body">1. اضغط على «إرسال ملف التطبيق» واختر Quick Share أو البلوتوث أو أي تطبيق مشاركة.\n2. على الجهاز الآخر، افتح ملف Repo2APK-v1.0.apk المستلم.\n3. عند ظهور مطالبة النظام، اسمح بـ «التثبيت من مصادر غير معروفة» لإكمال التثبيت.</string>
+    <string name="app_apk_saved">تم حفظ ملف التثبيت في: %1$s</string>
+    <string name="app_apk_share_error">تعذر تجهيز ملف APK للمشاركة: %1$s</string>
+    <string name="action_copy">نسخ</string>
+    <string name="action_cut">قص</string>
+    <string name="action_paste">لصق</string>
+    <string name="action_select_all">تحديد الكل</string>
+</resources>
